@@ -1,0 +1,21 @@
+
+# Gradle files
+.gradle/
+build/
+**/build/
+
+# Local config
+local.properties
+*.iml
+.idea/
+
+# Android
+*.apk
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+
+# OS
+.DS_Store
+Thumbs.db

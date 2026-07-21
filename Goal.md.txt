@@ -1,0 +1,568 @@
+# Real-Time Avatar Animation System (Android)
+
+## Goal
+
+The avatar should feel alive and react naturally while the AI tutor is teaching.
+
+The animation should always remain synchronized with:
+
+- Spoken text
+- Lip sync
+- AI state
+- Emotions
+- Gestures
+
+The avatar should never appear frozen.
+
+---
+
+# Architecture
+
+```
+                Gemini
+
+                  │
+
+      Streaming Response
+
+                  │
+
+                  ▼
+
+          Dialogue Manager
+
+                  │
+
+      ┌───────────┼────────────┐
+
+      ▼           ▼            ▼
+
+ Emotion      TTS Engine    Gesture Planner
+
+      │           │            │
+
+      └───────────┼────────────┘
+
+                  ▼
+
+         Avatar Animation Engine
+
+                  │
+
+     ┌────────────┼───────────────┐
+
+     ▼            ▼               ▼
+
+ Lip Sync      Head Motion     Body Motion
+
+     ▼            ▼               ▼
+
+ Eye Blink     Eye Gaze      Idle Breathing
+
+                  │
+
+                  ▼
+
+          Android Renderer
+```
+
+---
+
+# Avatar States
+
+The avatar always exists in one state.
+
+```
+Idle
+
+Listening
+
+Thinking
+
+Speaking
+
+Happy
+
+Confused
+
+Celebrating
+
+Explaining
+```
+
+Each state controls:
+
+- idle motion
+- blink frequency
+- body posture
+- eye direction
+- breathing
+
+---
+
+# Animation Layers
+
+The avatar should support multiple independent animation layers.
+
+## Layer 1
+
+Lip Sync
+
+Controls
+
+- mouth shapes
+
+Never affects any other animation.
+
+---
+
+## Layer 2
+
+Head Motion
+
+Examples
+
+- nod
+- tilt
+- shake
+- emphasis
+
+Runs simultaneously with lip sync.
+
+---
+
+## Layer 3
+
+Eyes
+
+Controls
+
+- blink
+- wink
+- pupil direction
+
+Independent of mouth.
+
+---
+
+## Layer 4
+
+Body
+
+Controls
+
+- breathing
+- sway
+- bounce
+- lean
+
+Runs continuously.
+
+---
+
+## Layer 5
+
+Hands
+
+Controls
+
+- point
+- wave
+- clap
+- explain
+- thumbs up
+
+Triggered by dialogue.
+
+---
+
+## Layer 6
+
+Emotion
+
+Controls
+
+- eyebrows
+- smile
+- surprised eyes
+
+Changes according to AI response.
+
+---
+
+# Speaking Timeline
+
+Example
+
+AI Response
+
+"Gravity pulls objects toward the Earth."
+
+Timeline
+
+0.0s
+
+Thinking
+
+↓
+
+0.2s
+
+Smile
+
+↓
+
+0.4s
+
+Start speaking
+
+↓
+
+Lip sync begins
+
+↓
+
+Head nod every sentence
+
+↓
+
+Blink naturally
+
+↓
+
+Body breathing continues
+
+↓
+
+Gesture while explaining
+
+↓
+
+Speech ends
+
+↓
+
+Return to idle
+
+---
+
+# Synchronizing With Text
+
+Do NOT wait for the full response.
+
+Gemini streams text.
+
+Example
+
+```
+Gravity
+
+Gravity pulls
+
+Gravity pulls every
+```
+
+As each sentence completes,
+
+Start speaking immediately.
+
+This reduces latency.
+
+---
+
+# Sentence Segmentation
+
+Split streamed text into sentences.
+
+Example
+
+```
+Gravity pulls objects.
+
+It acts toward Earth.
+
+Let's see an experiment.
+```
+
+Each sentence becomes
+
+```
+Speak Sentence
+
+↓
+
+Animate
+
+↓
+
+Next Sentence
+```
+
+---
+
+# Gesture Planning
+
+Before speaking a sentence,
+
+Run a lightweight planner.
+
+Input
+
+```
+Gravity pulls objects toward Earth.
+```
+
+Output
+
+```
+Gesture
+
+Point Down
+
+Emotion
+
+Teaching
+
+Head
+
+Small Nod
+```
+
+---
+
+# Keyword Based Gestures
+
+Example
+
+Excellent
+
+↓
+
+Celebrate
+
+---
+
+Great Job
+
+↓
+
+Thumbs Up
+
+---
+
+Observe
+
+↓
+
+Point Forward
+
+---
+
+Look Here
+
+↓
+
+Point Left
+
+---
+
+Think
+
+↓
+
+Head Tilt
+
+---
+
+Question
+
+↓
+
+Eyebrows Raise
+
+---
+
+# Android Rendering
+
+Recommended renderer
+
+Jetpack Compose
+
+OR
+
+Lottie
+
+OR
+
+Rive
+
+Preferred
+
+Rive
+
+Reasons
+
+- runs at 60 FPS
+- tiny asset size
+- state machines
+- Android support
+- Flutter support
+- Web support
+- iOS support
+
+---
+
+# Asset Format
+
+Avoid large sprite sheets.
+
+Instead
+
+```
+Head
+
+Body
+
+Hair
+
+Eyes
+
+Eyebrows
+
+Mouth
+
+Left Arm
+
+Right Arm
+```
+
+Each asset should be independent.
+
+---
+
+# Mouth Shapes
+
+Required
+
+Closed
+
+A
+
+E
+
+I
+
+O
+
+U
+
+Smile
+
+---
+
+# Lip Sync
+
+Version 1
+
+Random mouth changes while speaking.
+
+Version 2
+
+Map phonemes.
+
+Example
+
+```
+Hello
+
+H
+
+Closed
+
+E
+
+E
+
+L
+
+A
+
+O
+
+O
+```
+
+---
+
+# Idle Motion
+
+Always active.
+
+```
+Breathing
+
+Blink
+
+Tiny body sway
+
+Small head movement
+
+Random eye movement
+```
+
+Never let the avatar freeze.
+
+---
+
+# Animation Priority
+
+Highest
+
+Lip Sync
+
+↓
+
+Gesture
+
+↓
+
+Emotion
+
+↓
+
+Head Motion
+
+↓
+
+Idle Motion
+
+---
+
+# Performance Goals
+
+60 FPS
+
+Animation update
+
+< 5 ms
+
+Memory
+
+< 50 MB
+
+Startup
+
+< 1 second
+
+---
+
+# Future Enhancements
+
+- Emotion detection from LLM output
+- Auto gesture generation
+- Camera eye contact
+- Multiple teachers
+- Regional costumes
+- Classroom backgrounds
+- Dynamic props
+- Interactive whiteboard
